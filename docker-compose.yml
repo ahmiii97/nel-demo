@@ -1,0 +1,39 @@
+# Coolify deployment: two static sites, one domain each.
+#
+# In Coolify: New Resource -> this Git repo -> Build Pack "Docker Compose",
+# compose file "/docker-compose.yml". Then under each service set its domain:
+#   nel     -> https://neldemo.web-testlink.com
+#   damian  -> https://damian.web-testlink.com
+# Coolify's proxy (Traefik/Caddy) routes each domain to the service's port 80
+# over the internal network. No host ports are published.
+
+services:
+  nel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SITE: nel
+    restart: unless-stopped
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  damian:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SITE: damian
+    restart: unless-stopped
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
